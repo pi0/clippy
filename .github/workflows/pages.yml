@@ -27,7 +27,7 @@ jobs:
         with: { node-version: lts/*, cache: "pnpm" }
       - run: pnpm install
       - run: pnpm vite build
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v4
         with: { path: dist-pages }
       - id: deployment
         uses: actions/deploy-pages@v4
