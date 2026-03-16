@@ -13,7 +13,7 @@ export default class Balloon {
   WORD_SPEAK_TIME: number;
   CLOSE_BALLOON_DELAY: number;
   _BALLOON_MARGIN: number;
-  _complete: Function;
+  _complete: Function | undefined;
   _addWord: Function | undefined;
   _loop: number | undefined;
 
@@ -213,7 +213,14 @@ export default class Balloon {
     this.reposition();
 
     this._complete = complete;
-    this._sayWords(text, hold, complete);
+    this._sayWords(text, hold);
+  }
+
+  _completeSpeech() {
+    if (!this._complete) return;
+    const complete = this._complete;
+    this._complete = undefined;
+    complete();
   }
 
   /**
@@ -252,10 +259,9 @@ export default class Balloon {
    * Animate text appearing word by word
    * @param {string} text - Text to animate
    * @param {boolean} hold - If true, keep balloon open after speaking
-   * @param {Function} complete - Callback when animation is done
    * @private
    */
-  _sayWords(text, hold, complete) {
+  _sayWords(text, hold) {
     this._active = true;
     this._hold = hold;
     let words = text.split(/( +|\n)/);
@@ -269,7 +275,7 @@ export default class Balloon {
         delete this._addWord;
         this._active = false;
         if (!this._hold) {
-          complete();
+          this._completeSpeech();
           this.hide();
         }
       } else {
@@ -314,7 +320,7 @@ export default class Balloon {
       done: () => {
         this._active = false;
         this._hold = false;
-        complete();
+        this._completeSpeech();
         this.hide();
       },
     };
@@ -324,11 +330,18 @@ export default class Balloon {
    * Close the balloon and trigger completion callback if held
    */
   close() {
-    if (this._active) {
-      this._hold = false;
-    } else if (this._hold) {
-      this._complete();
+    window.clearTimeout(this._loop);
+    if (this._hiding) {
+      window.clearTimeout(this._hiding);
+      this._hiding = null;
     }
+
+    delete this._addWord;
+    this._active = false;
+    this._hold = false;
+    this._hidden = true;
+    this._balloon.style.display = "none";
+    this._completeSpeech();
   }
 
   /**

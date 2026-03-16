@@ -2,7 +2,16 @@
 
 Add Clippy or his friends to any website for instant nostalgia!
 
-[**Online Demo**](https://clippy.pi0.io/)
+[**Online Demo**](https://clippy.pi0.io/) | [**Agent Zoo**](https://clippy.pi0.io/zoo.html)
+
+If the hosted demo is temporarily unavailable, run it locally:
+
+```bash
+corepack enable
+corepack prepare pnpm@10.29.3 --activate
+pnpm install
+pnpm dev
+```
 
 ## Usage
 
@@ -24,6 +33,49 @@ You can use ClippyJS directly in the browser using CDN:
   </body>
 </html>
 ```
+
+### Legacy script (no modules)
+
+If you need a classic non-module script (e.g. older CMS/forums), use the legacy global build. It exposes `window.clippy.load(...)` and embeds all agents, maps, and sounds (no external `BASE_PATH` needed).
+
+For backwards compatibility, `window.CLIPPY_CDN` and the 4th `clippy.load(..., basePath)` argument are still accepted and reflected in `clippy.BASE_PATH`, but they are not used to fetch assets in the modern legacy bundle.
+
+```html
+<!doctype html>
+<html>
+  <body>
+    <script src="https://cdn.jsdelivr.net/npm/clippyjs/dist/clippy.min.js"></script>
+    <script>
+      clippy.load("Clippy", (agent) => {
+        agent.show();
+        agent.speak("Hello! I'm Clippy, your virtual assistant.");
+      });
+    </script>
+  </body>
+</html>
+```
+
+### XenForo integration (legacy script)
+
+For XenForo (or other forum software without ESM build tooling), add the legacy bundle to your page template.
+
+1. In XenForo Admin CP, open `Appearance` -> `Templates`.
+2. Edit `PAGE_CONTAINER` (or a custom footer template).
+3. Add this near the end of `<body>`:
+
+```html
+<script src="https://cdn.jsdelivr.net/npm/clippyjs/dist/clippy.min.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    clippy.load("Clippy", function (agent) {
+      agent.show();
+      agent.speak("Welcome to the forum!");
+    });
+  });
+</script>
+```
+
+If you only want Clippy on specific pages, wrap the script with XenForo template conditions.
 
 ### npm package
 
@@ -78,8 +130,16 @@ agent.speak("When all else fails, bind some paper together. My name is Clippy.")
 // Speak with text-to-speech (uses Web Speech API)
 agent.speak("Hello! I'm here to help.", { tts: true });
 
+// Mute/unmute all sounds (animation sounds + TTS)
+agent.mute();
+agent.unmute();
+agent.setMuted(true);
+
 // Keep the balloon open until manually closed
 agent.speak("Read this carefully.", { hold: true });
+
+// Close a held balloon and allow queued actions to continue
+agent.closeBalloon();
 
 // Move to a given point, using animation if available
 agent.moveTo(100, 100);
@@ -116,7 +176,7 @@ Each agent has a unique voice personality using the [Web Speech API](https://dev
 agent.speak("Hello! I'm Clippy, your virtual assistant.", { tts: true });
 ```
 
-# License
+## License
 
 [MIT](./LICENCE)
 
